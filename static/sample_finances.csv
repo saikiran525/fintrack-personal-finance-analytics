@@ -1,0 +1,8 @@
+date,description,category,type,amount,account
+2025-03-01,Monthly salary,Salary,income,5200,Checking
+2025-03-03,Apartment rent,Housing,expense,1450,Checking
+2025-03-06,Groceries,Food,expense,218.35,Card
+2025-03-09,Index fund contribution,Investment,investment,650,Brokerage
+2025-03-13,Doctor appointment,Health,expense,85,Card
+2025-03-20,Weekend trip,Entertainment,expense,310,Card
+2025-03-25,Freelance project,Freelance,income,600,Checking
