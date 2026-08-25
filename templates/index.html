@@ -1,6 +1,67 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FinTrack | Personal finance clarity</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}"></head>
 <body><aside class="sidebar"><div class="brand"><span class="brand-mark">F</span><span>fintrack</span></div><p class="workspace-label">YOUR MONEY</p><a class="nav active" href="#overview"><span>◈</span>Overview</a><a class="nav" href="#activity"><span>↗</span>Transactions</a><a class="nav" href="#budgets"><span>▣</span>Budgets</a><div class="secure"><span class="shield">✓</span><div><strong>Private by design</strong><small>Your data stays local</small></div></div></aside>
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>FinTrack | Personal finance, made clear</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+	<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+	<aside class="sidebar">
+		<div class="brand"><span class="brand-mark">F</span><span>fintrack</span></div>
+		<p class="workspace-label">YOUR MONEY</p>
+		<a class="nav active" href="#overview">Overview</a>
+		<a class="nav" href="#budgets">Budgets</a>
+		<a class="nav" href="#activity">Activity</a>
+		<div class="secure"><span class="shield">✓</span><div><strong>Private by design</strong><small>Your data stays protected</small></div></div>
+	</aside>
+
+	<main>
+		<header class="topbar">
+			<div>
+				<p class="eyebrow">PERSONAL FINANCE / OVERVIEW</p>
+				<h1>Make your money behave <span class="title-wink">(mostly).</span></h1>
+				<p class="muted">{% if g.user %}Welcome back, {{ g.user.name }}. This is your private workspace.{% else %}Explore the demo, then register to track your own finances privately.{% endif %}</p>
+			</div>
+			<div class="top-actions">
+				{% if g.user %}<span class="subtle">{{ g.user.email }}</span><form action="{{ url_for('logout') }}" method="post"><button class="text-button" type="submit">Log out</button></form>{% else %}<a class="text-button" href="{{ url_for('login') }}">Log in</a><a class="primary-button" href="{{ url_for('register') }}">Sign up</a>{% endif %}
+				<form class="month-picker"><label for="month">VIEWING</label><input id="month" name="month" type="month" value="{{ month }}" onchange="this.form.submit()"></form>
+			</div>
+		</header>
+
+		<section class="intro-band">
+			<div><p class="eyebrow">WHAT IS FINTRACK?</p><h2>A calmer way to understand your money.</h2><p>FinTrack brings savings, income, expenses, investments, and budgets into one simple view. The demo below uses sample data so anyone can see how it works.</p></div>
+			<div class="intro-actions"><strong>Ready to make it yours?</strong><span>Register free, log in, and only you can see your financial records.</span>{% if not g.user %}<a class="primary-button" href="{{ url_for('register') }}">Start tracking privately <span>→</span></a>{% endif %}</div>
+		</section>
+
+		{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-area">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+
+		<section class="hero-grid" id="overview">
+			<div class="balance-card"><div class="balance-head"><span>AVAILABLE AFTER PLAN</span><button class="privacy-button" id="toggleBalance" type="button">hide</button></div><div class="balance">{{ money(totals.savings) }}</div><p>Income minus expenses and investments</p><div class="balance-rule"><span style="width:{{ [((totals.savings / totals.income * 100) if totals.income else 0), 100]|min }}%"></span></div><div class="balance-meta"><span>Saving rate</span><strong>{{ '%.1f'|format((totals.savings / totals.income * 100) if totals.income else 0) }}%</strong></div></div>
+			<div class="metric-card"><span class="metric-label">INCOME</span><strong>{{ money(totals.income) }}</strong><small>Money in this month</small></div>
+			<div class="metric-card"><span class="metric-label">SPENDING</span><strong>{{ money(totals.expenses) }}</strong><small>Across {{ spending|length }} categories</small></div>
+			<div class="metric-card"><span class="metric-label">INVESTMENTS</span><strong>{{ money(totals.investments) }}</strong><small>Contributions made</small></div>
+		</section>
+
+		<section class="content-grid"><article class="panel trend-panel"><div class="panel-heading"><div><p class="eyebrow">MOMENTUM</p><h2>Cash flow over time</h2></div></div><div class="chart-wrap"><canvas id="trendChart"></canvas></div></article><article class="panel"><div class="panel-heading"><div><p class="eyebrow">SPENDING</p><h2>Where it goes</h2></div></div><div class="chart-wrap donut"><canvas id="categoryChart"></canvas></div><div class="category-list">{% for item in spending[:5] %}<div><span>{{ item.category }}</span><strong>{{ money(item.amount) }}</strong></div>{% endfor %}</div></article></section>
+
+		<section class="content-grid lower" id="budgets"><article class="panel"><div class="panel-heading"><div><p class="eyebrow">GUARDRAILS</p><h2>Budget health</h2></div></div><div class="budget-list">{% for budget in budgets %}{% set percent = (budget.spent / budget.limit_amount * 100) if budget.limit_amount else 0 %}<div class="budget-row"><div class="budget-title"><span>{{ budget.category }}</span><strong>{{ money(budget.spent) }} <small>/ {{ money(budget.limit_amount) }}</small></strong></div><div class="progress"><span style="width:{{ [percent, 100]|min }}%"></span></div><small class="budget-status">{{ '%.0f'|format(percent) }}% used</small></div>{% else %}<p class="empty">No budgets set for this month.</p>{% endfor %}</div></article><article class="panel insights-panel"><div class="panel-heading"><div><p class="eyebrow">DECISION SUPPORT</p><h2>Money signals</h2></div></div>{% for type, title, body in insights %}<div class="insight {{ type }}"><span class="insight-icon">✦</span><div><strong>{{ title }}</strong><p>{{ body }}</p></div></div>{% else %}<p class="empty">Add a few transactions to unlock insights.</p>{% endfor %}</article></section>
+
+		{% if g.user %}<section class="forms-grid"><article class="panel form-panel"><div class="panel-heading"><div><p class="eyebrow">QUICK ENTRY</p><h2>Add a transaction</h2></div></div><form action="{{ url_for('add_transaction') }}" method="post" class="entry-form"><div class="type-toggle"><label><input type="radio" name="transaction_type" value="expense" checked><span>Expense</span></label><label><input type="radio" name="transaction_type" value="income"><span>Income</span></label><label><input type="radio" name="transaction_type" value="investment"><span>Investment</span></label></div><div class="form-row"><label>Date<input type="date" name="transaction_date" value="{{ today }}" required></label><label>Amount<input type="number" name="amount" min="0.01" step="0.01" required></label></div><div class="form-row"><label>Description<input name="description" required></label><label>Category<select name="category">{% for category in categories %}<option>{{ category }}</option>{% endfor %}</select></label></div><div class="form-row"><label>Account<input name="account" value="Main account"></label><label>Notes<input name="notes"></label></div><button class="primary-button" type="submit">Add to FinTrack <span>→</span></button></form></article><article class="panel form-panel" id="activity"><div class="panel-heading"><div><p class="eyebrow">IMPORT CENTER</p><h2>Bring your data</h2></div></div><p class="form-description">Upload a CSV or Excel file to update your private dashboard.</p><form action="{{ url_for('import_file') }}" method="post" enctype="multipart/form-data" class="import-box"><label class="outline-button">Choose file<input type="file" name="file" accept=".csv,.xls,.xlsx" required></label><button class="text-button" type="submit">Import</button></form></article></section>{% else %}<section class="guest-cta" id="activity"><strong>This is the public demo.</strong><span>Register or log in to add income, savings, expenses, investments, and budgets to your private workspace.</span><a class="primary-button" href="{{ url_for('register') }}">Create my account <span>→</span></a></section>{% endif %}
+
+		<section class="activity-panel panel"><div class="panel-heading"><div><p class="eyebrow">{{ 'YOUR LEDGER' if g.user else 'DEMO LEDGER' }}</p><h2>Recent activity</h2></div><span class="subtle">{{ rows|length }} records this month</span></div><div class="activity-table"><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Type</th><th>Amount</th></tr></thead><tbody>{% for row in rows[:10] %}<tr><td>{{ row.transaction_date }}</td><td class="description">{{ row.description }}</td><td>{{ row.category }}</td><td><span class="pill {{ row.transaction_type }}">{{ row.transaction_type }}</span></td><td class="amount {{ row.transaction_type }}">{{ money(row.amount) }}</td></tr>{% else %}<tr><td colspan="5" class="empty">No activity recorded for this month.</td></tr>{% endfor %}</tbody></table></div></section>
+		<footer>FinTrack <span>•</span> {{ 'private workspace' if g.user else 'public demo' }} <span>•</span> {{ month }}</footer>
+	</main>
+	<script>const trendData={{ trend|tojson }};const categoryData={{ spending|tojson }};</script><script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
 <main><header class="topbar"><div><p class="eyebrow">PERSONAL FINANCE / OVERVIEW</p><h1>Make your money behave <span class="title-wink">(mostly).</span></h1><p class="muted">Track the little things before they become very expensive little things.</p></div><div class="top-actions"><button class="mood-button" id="moodButton" type="button">✦ money mood</button><form class="month-picker"><label for="month">VIEWING</label><input id="month" name="month" type="month" value="{{ month }}" onchange="this.form.submit()"></form></div></header>
 {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-area">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
 <section class="hero-grid" id="overview"><div class="balance-card" id="balanceCard"><div class="balance-head"><span>AVAILABLE AFTER PLAN</span><button class="privacy-button" id="toggleBalance" type="button">hide</button></div><div class="balance">{{ money(totals.savings) }}</div><p>Income minus expenses and investments</p><div class="balance-rule"><span style="width:{{ [((totals.savings / totals.income * 100) if totals.income else 0), 100]|min }}%"></span></div><div class="balance-meta"><span>Saving rate</span><strong>{{ '%.1f'|format((totals.savings / totals.income * 100) if totals.income else 0) }}%</strong></div></div><div class="metric-card"><span class="metric-label">INCOME</span><strong>{{ money(totals.income) }}</strong><small>Money in this month</small><span class="metric-icon income">↗</span></div><div class="metric-card"><span class="metric-label">SPENDING</span><strong>{{ money(totals.expenses) }}</strong><small>Across {{ spending|length }} categories</small><span class="metric-icon spend">↘</span></div><div class="metric-card"><span class="metric-label">INVESTMENTS</span><strong>{{ money(totals.investments) }}</strong><small>Contributions made</small><span class="metric-icon invest">◆</span></div></section>

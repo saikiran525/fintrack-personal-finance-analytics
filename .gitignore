@@ -1,4 +1,7 @@
+registrations.xlsx
 fintrack.db
+__pycache__/
+.venv/fintrack.db
 .venv/
 __pycache__/
 *.py[cod]

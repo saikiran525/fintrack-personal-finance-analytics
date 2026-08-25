@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FinTrack | {{ 'Create account' if mode == 'register' else 'Log in' }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="auth-page">
+  <main class="auth-card">
+    <a class="auth-brand" href="{{ url_for('index') }}"><span class="brand-mark">F</span> fintrack</a>
+    <p class="eyebrow">PRIVATE FINANCE WORKSPACE</p>
+    <h1>{{ 'Create your account' if mode == 'register' else 'Welcome back' }}</h1>
+    <p class="muted">{{ 'Your income, savings, expenses, and investments belong to you.' if mode == 'register' else 'Log in to view your private financial data.' }}</p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}<div class="flash-area">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+    <form method="post" class="auth-form">
+      {% if mode == 'register' %}<label>Name<input name="name" autocomplete="name" required></label>{% endif %}
+      <label>Email<input type="email" name="email" autocomplete="email" required></label>
+      <label>Password<input type="password" name="password" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" minlength="8" required></label>
+      <button class="primary-button" type="submit">{{ 'Register' if mode == 'register' else 'Log in' }} <span>→</span></button>
+    </form>
+    {% if mode == 'register' %}<p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>{% else %}<p class="auth-switch">New to FinTrack? <a href="{{ url_for('register') }}">Create an account</a></p>{% endif %}
+    <p class="demo-note"><strong>Guest preview</strong><br>Sample data is shown before registration. It is separate from every user's private data.</p>
+  </main>
+</body>
+</html>
