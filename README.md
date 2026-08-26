@@ -27,10 +27,10 @@ Open `/admin/registrations` with those credentials in the browser. Every success
 You can also open `registrations.xlsx` directly from the FinTrack folder in Excel; no web endpoint is needed. To receive an email for each new registration, configure SMTP. For Gmail, use an App Password rather than your normal Gmail password:
 
 ```powershell
-$env:FINTRACK_OWNER_EMAIL = "saikiranbavge525@gmail.com"
+$env:FINTRACK_OWNER_EMAIL = "yourname@gmail.com"
 $env:FINTRACK_SMTP_HOST = "smtp.gmail.com"
 $env:FINTRACK_SMTP_PORT = "587"
-$env:FINTRACK_SMTP_USER = "saikiranbavge525@gmail.com"
+$env:FINTRACK_SMTP_USER = "yourname@gmail.com"
 $env:FINTRACK_SMTP_PASSWORD = "your-16-character-gmail-app-password"
 py app.py
 ```
