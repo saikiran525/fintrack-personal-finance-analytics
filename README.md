@@ -20,14 +20,7 @@ Guests see the built-in sample dashboard only. Register at `/register` to create
 
 For a public deployment, set a strong random `SECRET_KEY`, use HTTPS, and add a real production server and persistent database. Do not expose personal finance data publicly without authentication and secure hosting.
 
-The owner-only registration report is downloaded from `/admin/registrations`. Configure the owner credentials before starting the app:
 
-```powershell
-$env:FINTRACK_ADMIN_EMAIL = "your-owner-email@example.com"
-$env:FINTRACK_ADMIN_PASSWORD = "use-a-long-owner-password"
-$env:FINTRACK_SECRET_KEY = "use-a-long-random-secret"
-py app.py
-```
 
 Open `/admin/registrations` with those credentials in the browser. Every successful registration refreshes `registrations.xlsx` in the FinTrack folder. Never publish that file or share the owner credentials.
 
